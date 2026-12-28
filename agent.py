@@ -112,6 +112,7 @@ tools = {"search_notes": search_notes, "calculate":calculate, "save_note":save_n
 
 
 def run_agent(goal):
+    total_tokens = 0
     contents = []
     contents.append({"role":"user","parts":[{"text":goal}]})
     resp = client.models.generate_content(
@@ -119,6 +120,7 @@ def run_agent(goal):
                 contents=contents,
                 config=config
             )
+    total_tokens += resp.usage_metadata.total_token_count or 0
 
     for _ in range(5):
         model_content = resp.candidates[0].content
@@ -147,6 +149,7 @@ def run_agent(goal):
 
         if not responses:
             contents.append(model_content)
+            print(f"TOKENS: {total_tokens}", flush=True)
             return resp.text
         
         contents.append(model_content)
@@ -162,6 +165,8 @@ def run_agent(goal):
                     contents=contents,
                     config=config 
                 )
+
+        total_tokens += resp.usage_metadata.total_token_count or 0
 
     else:
         return "Stopped: too many steps."
